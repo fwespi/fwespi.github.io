@@ -292,13 +292,11 @@ async function setWritingDirectionRtl (event) {
 			
 			doc = new DOMParser().parseFromString(html.value, "text/html");
 
-			selection.insertHTML(`<bdo dir="rtl">${doc.body.innerHTML}</bdo>`, "replace");
+			selection.insertHtml(`<bdo dir="rtl">${doc.body.innerHTML}</bdo>`, "replace");
 			await context.sync();
 		})
 		
 	}
-	if(event)
-		event.completed();	
 }
 
 
