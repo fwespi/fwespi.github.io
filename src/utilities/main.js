@@ -288,36 +288,13 @@ async function setWritingDirectionRtl (event) {
 			context.load(selection, "text");
 			await context.sync();
 		
-			const txt = selection.text;
+			let txt = selection.text;
+			txt = txt.replaceAll("\u202E", "");
+			txt = txt.replaceAll("\u202C", "");
 			
-			const ooxml = `
-    <pkg:package xmlns:pkg="http://microsoft.com">
-      <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
-        <pkg:xmlData>
-          <Relationships xmlns="http://openxmlformats.org">
-            <Relationship Id="rId1" Type="http://openxmlformats.org" Target="word/document.xml"/>
-          </Relationships>
-        </pkg:xmlData>
-      </pkg:part>
-      <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
-        <pkg:xmlData>
-          <w:document xmlns:w="http://openxmlformats.org">
-            <w:body>
-              <w:p>
-				<w:bdo @w:val="rtl">
-					<w:r>
-					  <w:rPr></w:rPr>
-					  <w:t>${txt}</w:t>
-					</w:r>
-				</w:bdo>
-              </w:p>
-            </w:body>
-          </w:document>
-        </pkg:xmlData>
-      </pkg:part>
-    </pkg:package>`;
+			selection.insertText(`\u202E${txt}\u202C`, "Replace");
+			selection.select("End");
 			
-			selection.insertOoxml(ooxml, "replace");
 	
 			await context.sync();
 		})
