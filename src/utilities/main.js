@@ -120,6 +120,8 @@ window.addEventListener("load", () => {
 		
 	});
 	
+	const rtl = document.querySelector("#rtl");
+	rtl.onclick = setWritingDirectionRtl;
 });
 
 function handleBeforeInput (e) {
@@ -199,7 +201,7 @@ function substituteCharacters (event, mapping) {
 		})
 		
 	} else if(typeof Excel !== 'undefined') {
-		Excel.run( async context => {		
+		Excel.run( async context => {
 			const activeCell = context.workbook.getActiveCell();
 			activeCell.load("text");
 			await context.sync();
@@ -278,6 +280,26 @@ async function convertHieroglyphs (event, rtl) {
 	if(event)
 		event.completed();
 };
+
+async function setWritingDirectionRtl (event) {
+	if(typeof Word !== 'undefined') {
+		Word.run( async context => {		
+			const selection = context.document.getSelection();
+			range.load("isEmpty");
+			const html = selection.getHtml();
+			await context.sync();
+			if (range.isEmpty) return;
+			
+			doc = new DOMParser().parseFromString(html.value, "text/html");
+
+			selection.insertHTML(`<bdo dir="rtl">${doc.body.innerHTML}</bdo>`, "replace");
+			await context.sync();
+		})
+		
+	}
+	if(event)
+		event.completed();	
+}
 
 
 function applyHieroglyphicFormatControls (txt, font, fontSize, rtl=false) {
