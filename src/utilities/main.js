@@ -285,10 +285,10 @@ async function setWritingDirectionRtl (event) {
 	if(typeof Word !== 'undefined') {
 		Word.run( async context => {		
 			const selection = context.document.getSelection();
-			range.load("isEmpty");
+			selection.load("isEmpty");
 			const html = selection.getHtml();
 			await context.sync();
-			if (range.isEmpty) return;
+			if (selection.isEmpty) return;
 			
 			doc = new DOMParser().parseFromString(html.value, "text/html");
 
