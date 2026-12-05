@@ -285,14 +285,40 @@ async function setWritingDirectionRtl (event) {
 	if(typeof Word !== 'undefined') {
 		Word.run( async context => {		
 			const selection = context.document.getSelection();
-			selection.load("isEmpty");
-			const html = selection.getHtml();
+			context.load(selection, "text");
 			await context.sync();
-			if (selection.isEmpty) return;
+		
+			const txt = selection.text;
 			
-			doc = new DOMParser().parseFromString(html.value, "text/html");
-
-			selection.insertHtml(`<bdo dir="rtl">${doc.body.innerHTML}</bdo>`, "replace");
+			const ooxml = `
+    <pkg:package xmlns:pkg="http://microsoft.com">
+      <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+        <pkg:xmlData>
+          <Relationships xmlns="http://openxmlformats.org">
+            <Relationship Id="rId1" Type="http://openxmlformats.org" Target="word/document.xml"/>
+          </Relationships>
+        </pkg:xmlData>
+      </pkg:part>
+      <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+        <pkg:xmlData>
+          <w:document xmlns:w="http://openxmlformats.org">
+            <w:body>
+              <w:p>
+				<w:bdo @w:val="rtl">
+					<w:r>
+					  <w:rPr></w:rPr>
+					  <w:t>${txt}</w:t>
+					</w:r>
+				</w:bdo>
+              </w:p>
+            </w:body>
+          </w:document>
+        </pkg:xmlData>
+      </pkg:part>
+    </pkg:package>`;
+			
+			selection.insertOoxml(ooxml, "replace");
+	
 			await context.sync();
 		})
 		
